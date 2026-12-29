@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTrack — Personal Medication & Wellness Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        coral: {
+                            50: '#fff5f4',
+                            100: '#ffe6e3',
+                            500: '#ff6f61',
+                            600: '#eb5546',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex bg-slate-50 text-slate-900">
+
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+        <div class="px-5 py-5 border-b border-slate-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <i class="fa-solid fa-heart-pulse text-lg"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-lg font-bold text-slate-900 leading-tight truncate">MedTrack</h1>
+                <p class="text-[11px] font-medium text-teal-700 truncate">Tata 1mg Companion</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="desktopNav">
+            <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-house-medical w-5 text-center"></i>
+                <span>Dashboard</span>
+            </button>
+            <button data-tab="inventory" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-pills w-5 text-center"></i>
+                <span>Medicines & Inventory</span>
+            </button>
+            <button data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-calendar-check w-5 text-center"></i>
+                <span>Schedule & Log</span>
+            </button>
+            <button data-tab="checkin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-face-smile w-5 text-center"></i>
+                <span>Mood & Symptoms</span>
+            </button>
+            <button data-tab="history" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                <span>History & Insights</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
+                <span class="flex items-center gap-1.5">
+                    <span id="syncDotDesktop" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="syncTextDesktop">Connecting...</span>
+                </span>
+                <button type="button" id="openBackupModalDesktop" class="text-teal-700 font-semibold hover:underline cursor-pointer">Backup</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col md:pl-64 min-h-screen pb-20 md:pb-0">
+
+        <!-- Mobile Top Header -->
+        <header class="md:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shadow-xs">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 leading-tight">MedTrack</h1>
+                    <p class="text-[11px] text-teal-700 font-medium">Tata 1mg Companion</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="syncDotMobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <button type="button" id="openBackupModalMobile" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-database mr-1 text-teal-600"></i>Backup
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Page Container -->
+        <main id="appMain" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+            <!-- Active tab view is rendered here -->
+        </main>
+
+        <!-- Global Footer Disclaimer -->
+        <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-4 text-center">
+            <p class="text-xs text-slate-500 max-w-4xl mx-auto">
+                <i class="fa-solid fa-shield-halved text-teal-600 mr-1"></i>
+                <strong>Not Medical Advice:</strong> MedTrack is a personal organization and wellness tool. Medicine descriptions are general educational information only. Always consult a qualified doctor or pharmacist for medical advice, diagnosis, or treatment.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around px-1 py-1.5 shadow-lg">
+        <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium cursor-pointer">
+            <i class="fa-solid fa-house-medical text-base"></i>
+            <span>Home</span>
+        </button>
+        <button data-tab="inventory" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium cursor-pointer">
+            <i class="fa-solid fa-pills text-base"></i>
+            <span>Meds</span>
+        </button>
+        <button data-tab="schedule" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium cursor-pointer">
+            <i class="fa-solid fa-calendar-check text-base"></i>
+            <span>Schedule</span>
+        </button>
+        <button data-tab="checkin" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium cursor-pointer">
+            <i class="fa-solid fa-face-smile text-base"></i>
+            <span>Check-In</span>
+        </button>
+        <button data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium cursor-pointer">
+            <i class="fa-solid fa-chart-line text-base"></i>
+            <span>History</span>
+        </button>
+    </nav>
+
+    <!-- Add / Edit Medicine Modal -->
+    <div id="medModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in my-auto">
+            <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <h3 id="medModalTitle" class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-pills text-teal-600"></i>
+                    <span>Add Medicine</span>
+                </h3>
+                <button type="button" id="closeMedModal" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="medForm" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="mId">
+
+                <!-- Medicine Name + Tata 1mg Lookup -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-slate-700">Medicine Name <span class="text-rose-500">*</span></label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="mName" required placeholder="e.g., Dolo 650, Pan 40, Augmentin 625" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        <button type="button" id="mAutoFillBtn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap">
+                            <i class="fa-solid fa-wand-magic-sparkles" id="mAutoFillIcon"></i>
+                            <span id="mAutoFillText">Auto-Fill (1mg AI)</span>
+                        </button>
+                        <a id="m1mgLink" href="https://www.1mg.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-coral-50 hover:bg-coral-100 text-coral-600 border border-coral-200 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap">
+                            <span>Tata 1mg</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                        </a>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Auto-Fill pulls general Indian medicine reference info (salt, uses, side effects). General info only — not medical advice.</p>
+                </div>
+
+                <!-- Dosage, Stock, Unit, Threshold, Expiry -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dosage <span class="text-rose-500">*</span></label>
+                        <input type="text" id="mDosage" required placeholder="e.g., 650 mg — 1 tablet, 5 ml" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Current Stock Quantity <span class="text-rose-500">*</span></label>
+                        <div class="flex gap-2">
+                            <input type="number" id="mStock" min="0" required value="10" class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                            <select id="mUnit" class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                                <option value="tablets">tablets</option>
+                                <option value="capsules">capsules</option>
+                                <option value="ml">ml</option>
+                                <option value="puffs">puffs</option>
+                                <option value="drops">drops</option>
+                                <option value="sachets">sachets</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Refill Reminder Threshold</label>
+                        <input type="number" id="mThreshold" min="0" value="5" placeholder="Alert when <= 5" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date <span class="text-rose-500">*</span></label>
+                        <input type="date" id="mExpiry" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Food Instruction</label>
+                        <select id="mFood" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                            <option value="After food">After food</option>
+                            <option value="Before food">Before food</option>
+                            <option value="With food">With food</option>
+                            <option value="Any time">Any time</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Schedule Section -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold uppercase tracking-wider text-teal-700">Schedule: Days of Week</label>
+                        <button type="button" id="mEveryDayBtn" class="text-xs font-semibold text-teal-700 hover:underline cursor-pointer">Select Every Day</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="mDaysGroup">
+                        <button type="button" data-day="Mon" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Mon</button>
+                        <button type="button" data-day="Tue" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Tue</button>
+                        <button type="button" data-day="Wed" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Wed</button>
+                        <button type="button" data-day="Thu" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Thu</button>
+                        <button type="button" data-day="Fri" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Fri</button>
+                        <button type="button" data-day="Sat" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Sat</button>
+                        <button type="button" data-day="Sun" class="day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Sun</button>
+                    </div>
+
+                    <div class="pt-1 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-teal-700">Time Slots</label>
+                        <div class="flex flex-wrap gap-1.5" id="mTimesGroup">
+                            <button type="button" data-time="Morning" class="time-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Morning</button>
+                            <button type="button" data-time="Afternoon" class="time-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Afternoon</button>
+                            <button type="button" data-time="Evening" class="time-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Evening</button>
+                            <button type="button" data-time="Night" class="time-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Night</button>
+                        </div>
+                        <input type="text" id="mCustomTime" placeholder="Optional custom time (e.g., 08:30 AM)" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <!-- Reference Info (Auto-filled or Manual) -->
+                <div class="p-4 rounded-xl bg-teal-50/50 border border-teal-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Medicine Information (General Reference)</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Not Medical Advice</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Salt / Composition</label>
+                            <input type="text" id="mSalt" placeholder="e.g., Paracetamol (650mg)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Manufacturer</label>
+                            <input type="text" id="mManufacturer" placeholder="e.g., Micro Labs Ltd" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Possible Reasons / Uses</label>
+                            <input type="text" id="mUses" placeholder="e.g., Fever reduction, mild to moderate pain relief" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Common Side Effects</label>
+                            <input type="text" id="mSideEffects" placeholder="e.g., Nausea, stomach upset" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Key Precautions</label>
+                            <input type="text" id="mPrecautions" placeholder="e.g., Avoid alcohol, liver disease caution" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Personal Notes / Doctor Name</label>
+                    <textarea id="mNotes" rows="2" placeholder="Any prescribing doctor notes, reminders, or custom details..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"></textarea>
+                </div>
+            </form>
+
+            <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+                <button type="button" id="cancelMedModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl cursor-pointer">Cancel</button>
+                <button type="submit" form="medForm" class="px-5 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs cursor-pointer">Save Medicine</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restock Modal -->
+    <div id="restockModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4 fade-in">
+            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked text-teal-600"></i>
+                <span id="restockTitle">Restock Medicine</span>
+            </h3>
+            <form id="restockForm" class="space-y-3">
+                <input type="hidden" id="restockMedId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity to Add</label>
+                    <input type="number" id="restockAmount" min="1" value="10" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">New Expiry Date (Optional)</label>
+                    <input type="date" id="restockExpiry" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelRestockBtn" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl cursor-pointer">Add Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Backup / Data Modal -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-teal-600"></i> Data Backup & Sample Data
+                </h3>
+                <button type="button" id="closeBackupModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500">Export your medicines, dose logs, and mood check-ins as a JSON file, or restore from a previous backup.</p>
+            <div class="space-y-2.5">
+                <button type="button" id="exportBackupBtn" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl cursor-pointer">
+                    <i class="fa-solid fa-download"></i> Export Backup (JSON)
+                </button>
+                <label class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl cursor-pointer">
+                    <i class="fa-solid fa-upload text-teal-600"></i> Import Backup (JSON)
+                    <input type="file" id="importBackupInput" accept="application/json" class="hidden">
+                </label>
+                <button type="button" id="loadSampleDataModalBtn" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold rounded-xl cursor-pointer">
+                    <i class="fa-solid fa-flask"></i> Load Sample Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4 fade-in">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Delete Medicine?</h3>
+                    <p class="text-xs text-slate-500" id="deleteModalText">Are you sure?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="cancelDeleteBtn" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Application Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. STATE & CONSTANTS
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'medtrack-wellness-app';
+        let db = null, auth = null, currentUser = null, useCloud = false;
+
+        let activeTab = 'dashboard';
+        let medicines = [];
+        let doseLogs = [];   // { id: `${date}_${medId}_${slot}`, date, medId, medName, dosage, slot, status: 'taken'|'skipped'|'missed', note, timestamp }
+        let checkIns = [];   // { id, date, time, mood, energy, symptoms: [], urgentFlag: bool, notes, linkedMeds: [] }
+
+        let scheduleSelectedDate = getTodayStr();
+        let inventoryFilter = 'All';
+        let inventorySearch = '';
+        let expandedMedIds = new Set();
+        let historyMoodFilter = 'All';
+        let historySearch = '';
+
+        // Modal working state
+        const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        let modalDays = new Set(ALL_DAYS);
+        let modalTimes = new Set(['Morning']);
+        let pendingDeleteId = null;
+
+        // Check-in working state
+        let ciMood = '';
+        let ciEnergy = 3;
+        let ciSymptoms = new Set();
+
+        const MOODS = [
+            { id: 'Great', label: 'Great', icon: 'fa-face-laugh-beam', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+            { id: 'Good', label: 'Good', icon: 'fa-face-smile', color: 'text-teal-600 bg-teal-50 border-teal-200' },
+            { id: 'Okay', label: 'Okay', icon: 'fa-face-meh', color: 'text-amber-600 bg-amber-50 border-amber-200' },
+            { id: 'Low', label: 'Low', icon: 'fa-face-frown', color: 'text-orange-600 bg-orange-50 border-orange-200' },
+            { id: 'Rough', label: 'Rough', icon: 'fa-face-dizzy', color: 'text-rose-600 bg-rose-50 border-rose-200' }
+        ];
+
+        const COMMON_SYMPTOMS = [
+            'Headache', 'Fever', 'Fatigue', 'Nausea', 'Dizziness',
+            'Cough', 'Body Ache', 'Stomach Pain', 'Insomnia', 'Anxiety'
+        ];
+
+        const URGENT_SYMPTOMS = [
+            'Chest Pain', 'Difficulty Breathing', 'Severe Allergic Reaction / Swelling', 'Fainting / Confusion'
+        ];
+
+        const URGENT_KEYWORDS = [
+            'chest pain', 'shortness of breath', 'difficulty breathing', 'cant breathe', "can't breathe",
+            'severe swelling', 'fainting', 'coughing blood', 'suicidal', 'severe allergic', 'unconscious', 'seizure'
+        ];
+
+        // ==========================================
+        // 2. DATE & UTILITY HELPERS
+        // ==========================================
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function addDays(dateStr, offset) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d + offset);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDayShort(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()];
+        }
+
+        function daysUntil(dateStr) {
+            if (!dateStr) return null;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const target = new Date(y, m - 1, d);
+            return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '—';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function get1mgUrl(name) {
+            return `https://www.1mg.com/search/all?name=${encodeURIComponent((name || '').trim())}`;
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-teal-700 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${styles[type] || styles.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        // ==========================================
+        // 3. FIREBASE PERSISTENCE & FALLBACK
+        // ==========================================
+        function updateSyncStatus(mode, text) {
+            const dotClass = mode === 'cloud' ? 'bg-emerald-500' : 'bg-amber-500';
+            ['syncDotDesktop', 'syncDotMobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = `w-2 h-2 rounded-full ${dotClass}`;
+            });
+            const txt = document.getElementById('syncTextDesktop');
+            if (txt) txt.textContent = text;
+        }
+
+        async function initStorage() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    useCloud = false;
+                    updateSyncStatus('session', 'Session Mode');
+                    renderApp();
+                    return;
+                }
+                const config = JSON.parse(__firebase_config);
+                const app = initializeApp(config);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                useCloud = true;
+
+                // RULE 3: Authenticate before any Firestore queries
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateSyncStatus('cloud', 'Cloud Synced');
+                        subscribeCollections();
+                    }
+                });
+            } catch (err) {
+                console.error('Firebase init fallback:', err);
+                useCloud = false;
+                updateSyncStatus('session', 'Session Mode');
+                renderApp();
+            }
+        }
+
+        function userCol(name) {
+            // RULE 1: Strict private user path
+            return collection(db, 'artifacts', appId, 'users', currentUser.uid, name);
+        }
+
+        function subscribeCollections() {
+            if (!useCloud || !currentUser) return;
+            // RULE 2: Simple collection queries only; sort in JS memory
+            onSnapshot(userCol('medicines'), (snap) => {
+                medicines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                medicines.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderApp();
+            }, (err) => console.error('Medicines sync error:', err));
+
+            onSnapshot(userCol('doseLogs'), (snap) => {
+                doseLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderApp();
+            }, (err) => console.error('DoseLogs sync error:', err));
+
+            onSnapshot(userCol('checkIns'), (snap) => {
+                checkIns = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                checkIns.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderApp();
+            }, (err) => console.error('CheckIns sync error:', err));
+        }
+
+        // Unified Save / Delete Helpers
+        async function saveDoc(colName, item) {
+            if (useCloud && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, item.id), item);
+            } else {
+                const arr = colName === 'medicines' ? medicines : colName === 'doseLogs' ? doseLogs : checkIns;
+                const idx = arr.findIndex(x => x.id === item.id);
+                if (idx >= 0) arr[idx] = item;
+                else arr.unshift(item);
+                renderApp();
+            }
+        }
+
+        async function deleteDocById(colName, id) {
+            if (useCloud && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, id));
+            } else {
+                if (colName === 'medicines') medicines = medicines.filter(x => x.id !== id);
+                if (colName === 'doseLogs') doseLogs = doseLogs.filter(x => x.id !== id);
+                if (colName === 'checkIns') checkIns = checkIns.filter(x => x.id !== id);
+                renderApp();
+            }
+        }
+
+        // ==========================================
+        // 4. GEMINI AI AUTO-FILL (TATA 1MG COMPANION)
+        // ==========================================
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if ((res.status === 429 || res.status >= 500) && i < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`HTTP ${res.status}`);
+                } catch (e) {
+                    if (i < maxRetries) { await new Promise(r => setTimeout(r, delay)); delay *= 2; }
+                    else throw e;
+                }
+            }
+        }
+
+        async function autoFillFromTata1mg() {
+            const name = document.getElementById('mName').value.trim();
+            if (!name) {
+                showToast('Enter a medicine name first.', 'info');
+                document.getElementById('mName').focus();
+                return;
+            }
+            const btn = document.getElementById('mAutoFillBtn');
+            const icon = document.getElementById('mAutoFillIcon');
+            const txt = document.getElementById('mAutoFillText');
+            btn.disabled = true;
+            icon.className = 'fa-solid fa-spinner fa-spin';
+            txt.textContent = 'Looking up...';
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        parts: [{
+                            text: `Provide concise general educational reference information for the Indian medicine "${name}" (as commonly listed on Tata 1mg). Keep each field short and clear.`
+                        }]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                saltComposition: { type: "STRING" },
+                                manufacturer: { type: "STRING" },
+                                possibleUses: { type: "STRING" },
+                                commonSideEffects: { type: "STRING" },
+                                precautions: { type: "STRING" }
+                            },
+                            required: ["saltComposition", "manufacturer", "possibleUses", "commonSideEffects", "precautions"]
+                        }
+                    }
+                };
+                const res = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!raw) throw new Error('Empty AI response');
+                const data = JSON.parse(raw);
+
+                document.getElementById('mSalt').value = data.saltComposition || '';
+                document.getElementById('mManufacturer').value = data.manufacturer || '';
+                document.getElementById('mUses').value = data.possibleUses || '';
+                document.getElementById('mSideEffects').value = data.commonSideEffects || '';
+                document.getElementById('mPrecautions').value = data.precautions || '';
+                showToast(`Fetched reference info for ${name}`, 'success');
+            } catch (err) {
+                console.error('Auto-fill error:', err);
+                showToast('Could not auto-fill right now. You can enter details manually.', 'error');
+            } finally {
+                btn.disabled = false;
+                icon.className = 'fa-solid fa-wand-magic-sparkles';
+                txt.textContent = 'Auto-Fill (1mg AI)';
+            }
+        }
+
+        // ==========================================
+        // 5. DOSE LOGGING & STOCK MANAGEMENT
+        // ==========================================
+        function getScheduledDosesForDate(dateStr) {
+            const dayShort = getDayShort(dateStr);
+            const items = [];
+            medicines.forEach(med => {
+                const days = Array.isArray(med.days) ? med.days : [];
+                if (days.includes(dayShort)) {
+                    const slots = Array.isArray(med.times) && med.times.length > 0 ? med.times : ['Any time'];
+                    slots.forEach(slot => {
+                        const logId = `${dateStr}_${med.id}_${slot.replace(/\s+/g, '')}`;
+                        const existingLog = doseLogs.find(l => l.id === logId);
+                        items.push({
+                            logId,
+                            date: dateStr,
+                            med,
+                            slot,
+                            status: existingLog ? existingLog.status : null,
+                            timestamp: existingLog ? existingLog.timestamp : null,
+                            note: existingLog ? existingLog.note : ''
+                        });
+                    });
+                }
+            });
+            // Also include any PRN / unscheduled logs for this date
+            doseLogs.filter(l => l.date === dateStr && l.isPrn).forEach(l => {
+                const med = medicines.find(m => m.id === l.medId) || { id: l.medId, name: l.medName, dosage: l.dosage, food: '' };
+                items.push({
+                    logId: l.id,
+                    date: dateStr,
+                    med,
+                    slot: l.slot || 'PRN / Extra',
+                    status: l.status,
+                    timestamp: l.timestamp,
+                    note: l.note || '',
+                    isPrn: true
+                });
+            });
+            return items;
+        }
+
+        async function setDoseStatus(dateStr, medId, slot, newStatus) {
+            const med = medicines.find(m => m.id === medId);
+            if (!med) return;
+            const logId = `${dateStr}_${medId}_${slot.replace(/\s+/g, '')}`;
+            const existing = doseLogs.find(l => l.id === logId);
+            const prevStatus = existing ? existing.status : null;
+
+            // Toggle off if clicking the same status
+            if (prevStatus === newStatus) {
+                await deleteDocById('doseLogs', logId);
+                if (prevStatus === 'taken') {
+                    await saveDoc('medicines', { ...med, stock: Number(med.stock || 0) + 1 });
+                }
+                showToast(`Cleared status for ${med.name}`, 'info');
+                return;
+            }
+
+            // Adjust stock when transitioning to/from 'taken'
+            let updatedStock = Number(med.stock || 0);
+            if (newStatus === 'taken' && prevStatus !== 'taken') {
+                updatedStock = Math.max(0, updatedStock - 1);
+                await saveDoc('medicines', { ...med, stock: updatedStock });
+            } else if (prevStatus === 'taken' && newStatus !== 'taken') {
+                updatedStock = updatedStock + 1;
+                await saveDoc('medicines', { ...med, stock: updatedStock });
+            }
+
+            const logEntry = {
+                id: logId,
+                date: dateStr,
+                medId: med.id,
+                medName: med.name,
+                dosage: med.dosage,
+                slot,
+                status: newStatus,
+                timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                note: existing ? existing.note : ''
+            };
+            await saveDoc('doseLogs', logEntry);
+
+            if (newStatus === 'taken' && updatedStock <= Number(med.threshold || 0)) {
+                showToast(`Marked taken. Low stock alert: ${med.name} has ${updatedStock} ${med.unit} left!`, 'info');
+            } else {
+                showToast(`${med.name} marked as ${newStatus}.`, 'success');
+            }
+        }
+
+        // ==========================================
+        // 6. SAMPLE DATA LOADER
+        // ==========================================
+        async function loadSampleData() {
+            const today = getTodayStr();
+            const sampleMeds = [
+                {
+                    id: 'med_sample_1',
+                    name: 'Dolo 650',
+                    dosage: '650 mg — 1 tablet',
+                    stock: 3,
+                    unit: 'tablets',
+                    threshold: 5,
+                    expiry: addDays(today, 180),
+                    food: 'After food',
+                    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    times: ['Morning', 'Night'],
+                    customTime: '09:00 AM',
+                    salt: 'Paracetamol (650mg)',
+                    manufacturer: 'Micro Labs Ltd',
+                    uses: 'Fever reduction, headache, mild to moderate body pain',
+                    sideEffects: 'Nausea, stomach upset (rare when taken as directed)',
+                    precautions: 'Avoid alcohol; do not exceed 4 tablets in 24 hours.',
+                    notes: 'Prescribed by Dr. Sen for viral fever',
+                    createdAt: Date.now() - 3000
+                },
+                {
+                    id: 'med_sample_2',
+                    name: 'Pan 40',
+                    dosage: '40 mg — 1 tablet',
+                    stock: 12,
+                    unit: 'tablets',
+                    threshold: 5,
+                    expiry: addDays(today, 14), // Expiring soon!
+                    food: 'Before food',
+                    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    times: ['Morning'],
+                    customTime: '07:30 AM',
+                    salt: 'Pantoprazole (40mg)',
+                    manufacturer: 'Alkem Laboratories',
+                    uses: 'Acidity, heartburn, GERD, stomach ulcer protection',
+                    sideEffects: 'Headache, mild diarrhea, dry mouth',
+                    precautions: 'Take 30 minutes before breakfast for best effect.',
+                    notes: 'Empty stomach before tea',
+                    createdAt: Date.now() - 2000
+                },
+                {
+                    id: 'med_sample_3',
+                    name: 'Vitamin D3 60K',
+                    dosage: '60,000 IU — 1 capsule',
+                    stock: 2,
+                    unit: 'capsules',
+                    threshold: 1,
+                    expiry: addDays(today, -5), // Expired!
+                    food: 'After food',
+                    days: ['Sun'],
+                    times: ['Afternoon'],
+                    customTime: '',
+                    salt: 'Cholecalciferol (60,000 IU)',
+                    manufacturer: 'Cipla Ltd',
+                    uses: 'Vitamin D deficiency, bone health support',
+                    sideEffects: 'Generally well tolerated; avoid overdosing',
+                    precautions: 'Take with a meal containing healthy fats.',
+                    notes: 'Weekly Sunday dose — needs replacement strip!',
+                    createdAt: Date.now() - 1000
+                }
+            ];
+
+            for (const m of sampleMeds) await saveDoc('medicines', m);
+
+            const sampleLogs = [
+                { id: `${addDays(today, -1)}_med_sample_1_Morning`, date: addDays(today, -1), medId: 'med_sample_1', medName: 'Dolo 650', dosage: '650 mg — 1 tablet', slot: 'Morning', status: 'taken', timestamp: '09:10 AM' },
+                { id: `${addDays(today, -1)}_med_sample_1_Night`, date: addDays(today, -1), medId: 'med_sample_1', medName: 'Dolo 650', dosage: '650 mg — 1 tablet', slot: 'Night', status: 'taken', timestamp: '09:30 PM' },
+                { id: `${addDays(today, -1)}_med_sample_2_Morning`, date: addDays(today, -1), medId: 'med_sample_2', medName: 'Pan 40', dosage: '40 mg — 1 tablet', slot: 'Morning', status: 'skipped', timestamp: '08:00 AM' }
+            ];
+            for (const l of sampleLogs) await saveDoc('doseLogs', l);
+
+            const sampleCheckIn = {
+                id: 'ci_sample_1',
+                date: addDays(today, -1),
+                time: '08:45 PM',
+                mood: 'Good',
+                energy: 4,
+                symptoms: ['Fatigue'],
+                urgentFlag: false,
+                notes: 'Feeling much better after resting and taking medicines on time.',
+                linkedMeds: ['Dolo 650'],
+                createdAt: Date.now() - 5000
+            };
+            await saveDoc('checkIns', sampleCheckIn);
+
+            showToast('Sample data loaded! Explore alerts, schedules, and history.', 'success');
+        }
+
+        // ==========================================
+        // 7. VIEW RENDERERS
+        // ==========================================
+        function updateNavUI() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === activeTab;
+                btn.className = isActive
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-teal-50 text-teal-700 transition-all cursor-pointer'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all cursor-pointer';
+            });
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === activeTab;
+                btn.className = isActive
+                    ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 cursor-pointer'
+                    : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-slate-500 cursor-pointer';
+            });
+        }
+
+        function renderApp() {
+            updateNavUI();
+            const main = document.getElementById('appMain');
+            if (activeTab === 'dashboard') main.innerHTML = renderDashboard();
+            else if (activeTab === 'inventory') main.innerHTML = renderInventory();
+            else if (activeTab === 'schedule') main.innerHTML = renderSchedule();
+            else if (activeTab === 'checkin') main.innerHTML = renderCheckIn();
+            else if (activeTab === 'history') main.innerHTML = renderHistory();
+        }
+
+        // --- TAB 1: DASHBOARD ---
+        function renderDashboard() {
+            const today = getTodayStr();
+            const todayDoses = getScheduledDosesForDate(today);
+            const expiredMeds = medicines.filter(m => m.expiry && daysUntil(m.expiry) < 0);
+            const nearExpiryMeds = medicines.filter(m => m.expiry && daysUntil(m.expiry) >= 0 && daysUntil(m.expiry) <= 30);
+            const lowStockMeds = medicines.filter(m => Number(m.stock || 0) <= Number(m.threshold || 0));
+            const totalAlerts = expiredMeds.length + nearExpiryMeds.length + lowStockMeds.length;
+
+            return `
+            <div class="space-y-6 fade-in">
+                <!-- Header & Quick Action -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Welcome back</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${medicines.length === 0 ? `
+                            <button type="button" data-action="load-sample" class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl cursor-pointer">
+                                <i class="fa-solid fa-flask mr-1"></i>Load Sample Data
+                            </button>
+                        ` : ''}
+                        <button type="button" data-action="open-add-med" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1.5"></i>Add Medicine
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Not Medical Advice Banner -->
+                <div class="bg-teal-50/80 border border-teal-200/80 rounded-2xl px-4 py-3 flex items-start gap-3 text-xs text-teal-900">
+                    <i class="fa-solid fa-circle-info text-teal-600 text-sm mt-0.5 shrink-0"></i>
+                    <p><strong>General Information Only — Not Medical Advice:</strong> Medicine details pulled via Tata 1mg / AI are for educational reference. Always follow your doctor's prescription and consult a pharmacist before making changes.</p>
+                </div>
+
+                <!-- Alerts & Reminders Panel -->
+                ${totalAlerts > 0 ? `
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-amber-500"></i> Alerts & Reminders
+                        </h3>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">${totalAlerts} active</span>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${expiredMeds.map(m => `
+                            <div class="px-5 py-3 flex items-center justify-between gap-3 bg-rose-50/40">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600 text-white shrink-0">EXPIRED</span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                                        <p class="text-xs text-rose-700">Expired on ${formatDisplayDate(m.expiry)} (${Math.abs(daysUntil(m.expiry))} days ago)</p>
+                                    </div>
+                                </div>
+                                <button type="button" data-action="open-restock" data-id="${m.id}" class="px-3 py-1.5 text-xs font-semibold text-teal-700 bg-white border border-slate-200 hover:bg-teal-50 rounded-lg cursor-pointer shrink-0">Update</button>
+                            </div>
+                        `).join('')}
+                        ${nearExpiryMeds.map(m => `
+                            <div class="px-5 py-3 flex items-center justify-between gap-3 bg-amber-50/40">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-white shrink-0">EXPIRING</span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                                        <p class="text-xs text-amber-800">Expires in ${daysUntil(m.expiry)} days (${formatDisplayDate(m.expiry)})</p>
+                                    </div>
+                                </div>
+                                <button type="button" data-action="open-restock" data-id="${m.id}" class="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-white border border-amber-200 hover:bg-amber-50 rounded-lg cursor-pointer shrink-0">+ Restock</button>
+                            </div>
+                        `).join('')}
+                        ${lowStockMeds.map(m => `
+                            <div class="px-5 py-3 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200 shrink-0">LOW STOCK</span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                                        <p class="text-xs text-slate-600">Only <strong>${m.stock} ${escapeHtml(m.unit)}</strong> left (threshold: ${m.threshold})</p>
+                                    </div>
+                                </div>
+                                <button type="button" data-action="open-restock" data-id="${m.id}" class="px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg cursor-pointer shrink-0">+ Restock</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+                ` : ''}
+
+                <!-- Main Grid: Today's Doses + Quick Check-In -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Today's Doses -->
+                    <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-clock text-teal-600"></i> Today's Doses
+                            </h3>
+                            <button type="button" data-nav="schedule" class="text-xs font-semibold text-teal-700 hover:underline cursor-pointer">Full Schedule &rarr;</button>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            ${todayDoses.length === 0 ? `
+                                <div class="text-center py-8 space-y-2">
+                                    <i class="fa-solid fa-calendar-day text-3xl text-slate-300"></i>
+                                    <p class="text-sm font-medium text-slate-600">No doses scheduled for today.</p>
+                                    <button type="button" data-action="open-add-med" class="text-xs font-semibold text-teal-700 hover:underline cursor-pointer">+ Add a medicine to get started</button>
+                                </div>
+                            ` : todayDoses.map(item => renderDoseRow(item, today)).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Quick Check-In Widget -->
+                    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4 h-fit">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-heart-pulse text-rose-500"></i> How are you feeling?
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Tap a mood to log a quick check-in or add symptoms.</p>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${MOODS.map(m => `
+                                <button type="button" data-action="quick-mood" data-mood="${m.id}" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 transition-all cursor-pointer">
+                                    <i class="fa-regular ${m.icon} text-lg ${m.color.split(' ')[0]}"></i>
+                                    <span class="text-[10px] font-semibold text-slate-700">${m.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Recent Check-Ins</span>
+                                <button type="button" data-nav="history" class="text-xs font-semibold text-teal-700 hover:underline cursor-pointer">View all</button>
+                            </div>
+                            ${checkIns.length === 0 ? `
+                                <p class="text-xs text-slate-400 italic">No check-ins logged yet.</p>
+                            ` : checkIns.slice(0, 2).map(ci => `
+                                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-slate-800">${escapeHtml(ci.mood)}</span>
+                                        <span class="text-slate-400">${formatDisplayDate(ci.date)}</span>
+                                    </div>
+                                    ${ci.symptoms?.length ? `<p class="text-slate-600 truncate">Symptoms: ${escapeHtml(ci.symptoms.join(', '))}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderDoseRow(item, dateStr) {
+            const { med, slot, status, timestamp } = item;
+            return `
+            <div class="p-3.5 rounded-xl border ${status === 'taken' ? 'border-emerald-200 bg-emerald-50/30' : status === 'missed' ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(slot)}</span>
+                        <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(med.name)}</h4>
+                        <span class="text-xs text-slate-500">${escapeHtml(med.dosage)}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                        ${med.food ? `<span class="text-amber-700 font-medium">${escapeHtml(med.food)}</span>` : ''}
+                        ${timestamp ? ` • Logged at ${escapeHtml(timestamp)}` : ''}
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-action="log-dose" data-date="${dateStr}" data-med="${med.id}" data-slot="${escapeHtml(slot)}" data-status="taken"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${status === 'taken' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'}">
+                        <i class="fa-solid fa-check mr-1"></i>Taken
+                    </button>
+                    <button type="button" data-action="log-dose" data-date="${dateStr}" data-med="${med.id}" data-slot="${escapeHtml(slot)}" data-status="skipped"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${status === 'skipped' ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700'}">
+                        Skipped
+                    </button>
+                    <button type="button" data-action="log-dose" data-date="${dateStr}" data-med="${med.id}" data-slot="${escapeHtml(slot)}" data-status="missed"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${status === 'missed' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700'}">
+                        Missed
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        // --- TAB 2: MEDICINES & INVENTORY ---
+        function renderInventory() {
+            const filtered = medicines.filter(m => {
+                if (inventoryFilter === 'LowStock' && Number(m.stock || 0) > Number(m.threshold || 0)) return false;
+                if (inventoryFilter === 'Expiring' && (!m.expiry || daysUntil(m.expiry) > 30)) return false;
+                if (inventorySearch) {
+                    const hay = [m.name, m.salt, m.uses, m.manufacturer].filter(Boolean).join(' ').toLowerCase();
+                    if (!hay.includes(inventorySearch)) return false;
+                }
+                return true;
+            });
+
+            return `
+            <div class="space-y-5 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Medicines & Inventory</h2>
+                        <p class="text-xs text-slate-500">Manage stock, expiry dates, schedules, and Tata 1mg reference info.</p>
+                    </div>
+                    <button type="button" data-action="open-add-med" class="px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-plus mr-1.5"></i>Add Medicine
+                    </button>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="invSearchInput" value="${escapeHtml(inventorySearch)}" placeholder="Search medicine, salt, or purpose..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        ${[
+                            { id: 'All', label: 'All' },
+                            { id: 'LowStock', label: 'Low Stock' },
+                            { id: 'Expiring', label: 'Expiring / Expired' }
+                        ].map(f => `
+                            <button type="button" data-action="inv-filter" data-filter="${f.id}" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${inventoryFilter === f.id ? 'bg-teal-600 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                                ${f.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Cards List -->
+                <div class="space-y-3.5">
+                    ${filtered.length === 0 ? `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+                            <i class="fa-solid fa-prescription-bottle-medical text-3xl text-slate-300"></i>
+                            <p class="text-sm font-semibold text-slate-700">No medicines found</p>
+                            <p class="text-xs text-slate-500">Add a medicine or adjust your search/filter.</p>
+                        </div>
+                    ` : filtered.map(m => {
+                        const dLeft = daysUntil(m.expiry);
+                        const isExpired = dLeft !== null && dLeft < 0;
+                        const isNear = dLeft !== null && dLeft >= 0 && dLeft <= 30;
+                        const isLow = Number(m.stock || 0) <= Number(m.threshold || 0);
+                        const expanded = expandedMedIds.has(m.id);
+                        const stockPct = Math.min(100, Math.round((Number(m.stock || 0) / Math.max(1, Number(m.threshold || 5) * 3)) * 100));
+
+                        return `
+                        <article class="bg-white rounded-2xl border ${isExpired ? 'border-rose-300' : isLow || isNear ? 'border-amber-300' : 'border-slate-200'} shadow-xs overflow-hidden">
+                            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="space-y-1.5 flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="text-base font-bold text-slate-900">${escapeHtml(m.name)}</h3>
+                                        ${isExpired ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white">EXPIRED</span>' : ''}
+                                        ${isNear ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500 text-white">EXPIRES IN ${dLeft}D</span>` : ''}
+                                        ${isLow ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800 border border-orange-200">LOW STOCK</span>' : ''}
+                                    </div>
+                                    ${m.salt ? `<p class="text-xs font-medium text-teal-700"><i class="fa-solid fa-flask mr-1"></i>${escapeHtml(m.salt)}</p>` : ''}
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 pt-0.5">
+                                        <span class="px-2 py-0.5 bg-slate-100 rounded-md font-medium">${escapeHtml(m.dosage)}</span>
+                                        <span class="px-2 py-0.5 bg-amber-50 text-amber-800 rounded-md">${escapeHtml(m.food)}</span>
+                                        <span>Exp: <strong>${formatDisplayDate(m.expiry)}</strong></span>
+                                    </div>
+
+                                    <!-- Stock Bar -->
+                                    <div class="pt-2 max-w-xs space-y-1">
+                                        <div class="flex justify-between text-[11px] font-medium">
+                                            <span class="${isLow ? 'text-orange-700 font-bold' : 'text-slate-600'}">Stock: ${m.stock} ${escapeHtml(m.unit)}</span>
+                                            <span class="text-slate-400">Alert &le; ${m.threshold}</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full ${isLow ? 'bg-orange-500' : 'bg-teal-500'}" style="width: ${stockPct}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                                    <a href="${escapeHtml(get1mgUrl(m.name))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-coral-50 text-coral-600 border border-coral-200 hover:bg-coral-100">
+                                        Tata 1mg <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i>
+                                    </a>
+                                    <button type="button" data-action="open-restock" data-id="${m.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 cursor-pointer">+ Restock</button>
+                                    <button type="button" data-action="toggle-med-expand" data-id="${m.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                        ${expanded ? 'Less' : 'Info'} <i class="fa-solid fa-chevron-${expanded ? 'up' : 'down'} text-[10px]"></i>
+                                    </button>
+                                    <button type="button" data-action="edit-med" data-id="${m.id}" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    <button type="button" data-action="delete-med" data-id="${m.id}" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                </div>
+                            </div>
+
+                            ${expanded ? `
+                                <div class="px-5 pb-5 pt-3 border-t border-slate-100 bg-slate-50/70 space-y-3 text-xs fade-in">
+                                    <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200/70 text-amber-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                                        <span><strong>General Information Only:</strong> Possible uses and side effects below are educational references, not medical advice.</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div><span class="font-semibold text-slate-500 block">Possible Reasons / Uses</span><span class="text-slate-800">${escapeHtml(m.uses || 'Not specified')}</span></div>
+                                        <div><span class="font-semibold text-slate-500 block">Manufacturer</span><span class="text-slate-800">${escapeHtml(m.manufacturer || 'Not specified')}</span></div>
+                                        <div><span class="font-semibold text-slate-500 block">Common Side Effects</span><span class="text-slate-800">${escapeHtml(m.sideEffects || 'Not specified')}</span></div>
+                                        <div><span class="font-semibold text-slate-500 block">Key Precautions</span><span class="text-slate-800">${escapeHtml(m.precautions || 'Not specified')}</span></div>
+                                        <div><span class="font-semibold text-slate-500 block">Schedule</span><span class="text-slate-800">${escapeHtml((m.days || []).join(', '))} • ${escapeHtml((m.times || []).join(', '))} ${m.customTime ? `(${escapeHtml(m.customTime)})` : ''}</span></div>
+                                        ${m.notes ? `<div><span class="font-semibold text-slate-500 block">Personal Notes</span><span class="text-slate-800">${escapeHtml(m.notes)}</span></div>` : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </article>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        // --- TAB 3: SCHEDULE & ADHERENCE LOG ---
+        function renderSchedule() {
+            const doses = getScheduledDosesForDate(scheduleSelectedDate);
+            // Build 7-day strip ending today (or centered around selected)
+            const today = getTodayStr();
+            const weekDates = [];
+            for (let i = -5; i <= 1; i++) weekDates.push(addDays(today, i));
+
+            // Weekly adherence calculation (last 7 days)
+            let takenCount = 0, totalLogged = 0;
+            for (let i = -6; i <= 0; i++) {
+                const dStr = addDays(today, i);
+                const logs = doseLogs.filter(l => l.date === dStr);
+                totalLogged += logs.length;
+                takenCount += logs.filter(l => l.status === 'taken').length;
+            }
+            const adhPct = totalLogged > 0 ? Math.round((takenCount / totalLogged) * 100) : 0;
+
+            return `
+            <div class="space-y-5 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Schedule & Adherence Log</h2>
+                        <p class="text-xs text-slate-500">Select today or any past date to log the days you took your medicines.</p>
+                    </div>
+                    <input type="date" id="scheduleDatePicker" value="${scheduleSelectedDate}" class="px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+
+                <!-- 7-Day Quick Strip -->
+                <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                    ${weekDates.map(dStr => {
+                        const isSel = dStr === scheduleSelectedDate;
+                        const isTod = dStr === today;
+                        const dayNum = dStr.split('-')[2];
+                        return `
+                        <button type="button" data-action="select-sched-date" data-date="${dStr}" class="flex flex-col items-center py-2.5 px-1 rounded-xl border transition-all cursor-pointer ${isSel ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                            <span class="text-[10px] font-semibold uppercase ${isSel ? 'text-teal-100' : 'text-slate-400'}">${getDayShort(dStr)}</span>
+                            <span class="text-sm font-bold mt-0.5">${dayNum}</span>
+                            ${isTod ? `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSel ? 'bg-white' : 'bg-teal-500'}"></span>` : '<span class="h-1.5 mt-1"></span>'}
+                        </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- Weekly Adherence Summary Bar -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <h3 class="text-sm font-bold text-slate-800">7-Day Logged Adherence</h3>
+                        <p class="text-xs text-slate-500">${takenCount} of ${totalLogged} logged doses marked as taken</p>
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-56">
+                        <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${adhPct}%"></div>
+                        </div>
+                        <span class="text-sm font-bold text-emerald-700 w-10 text-right">${adhPct}%</span>
+                    </div>
+                </div>
+
+                <!-- Doses for Selected Date -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+                    <h3 class="text-sm font-bold text-slate-800">Doses for ${formatDisplayDate(scheduleSelectedDate)} (${getDayShort(scheduleSelectedDate)})</h3>
+                    ${doses.length === 0 ? `
+                        <p class="text-sm text-slate-500 py-6 text-center">No medicines scheduled for ${getDayShort(scheduleSelectedDate)}.</p>
+                    ` : doses.map(item => renderDoseRow(item, scheduleSelectedDate)).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        // --- TAB 4: MOOD & SYMPTOM CHECK-IN ---
+        function checkUrgentSymptoms(selectedSet, notesText) {
+            for (const s of URGENT_SYMPTOMS) {
+                if (selectedSet.has(s)) return true;
+            }
+            const lower = (notesText || '').toLowerCase();
+            return URGENT_KEYWORDS.some(kw => lower.includes(kw));
+        }
+
+        function renderCheckIn() {
+            const today = getTodayStr();
+            const isUrgent = checkUrgentSymptoms(ciSymptoms, '');
+
+            return `
+            <div class="space-y-5 fade-in max-w-3xl">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Mood & Symptom Check-In</h2>
+                    <p class="text-xs text-slate-500">Track how you're feeling and any symptoms you notice alongside your medicines.</p>
+                </div>
+
+                <!-- Dynamic Urgent Safety Alert Banner -->
+                <div id="urgentSafetyBanner" class="${isUrgent ? '' : 'hidden'} bg-rose-600 text-white rounded-2xl p-5 shadow-md space-y-2 fade-in">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-2xl text-amber-300 shrink-0 mt-0.5"></i>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-bold">Urgent Symptom Safety Alert</h3>
+                            <p class="text-xs sm:text-sm text-rose-50">You selected or entered a potentially urgent symptom. <strong>Do not wait</strong> — please contact a qualified healthcare professional or emergency medical services immediately.</p>
+                            <div class="flex flex-wrap gap-2 pt-2 text-xs font-bold">
+                                <span class="px-3 py-1.5 rounded-lg bg-white text-rose-700">India Emergency: 112 / 108</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-white text-rose-700">US Emergency: 911</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-rose-800 text-white">Or call your local emergency number</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="checkInForm" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-5 shadow-xs">
+                    <!-- Mood -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-800">1. How are you feeling? <span class="text-rose-500">*</span></label>
+                        <div class="grid grid-cols-5 gap-2">
+                            ${MOODS.map(m => `
+                                <button type="button" data-action="select-ci-mood" data-mood="${m.id}" class="flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all cursor-pointer ${ciMood === m.id ? 'border-teal-600 bg-teal-50/70 shadow-xs' : 'border-slate-200 hover:bg-slate-50'}">
+                                    <i class="fa-regular ${m.icon} text-2xl ${m.color.split(' ')[0]}"></i>
+                                    <span class="text-xs font-semibold text-slate-800">${m.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Energy Level -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700">
+                            <span>Energy Level (Optional)</span>
+                            <span id="ciEnergyVal" class="text-teal-700 font-bold">${ciEnergy} / 5</span>
+                        </div>
+                        <input type="range" id="ciEnergyInput" min="1" max="5" value="${ciEnergy}" class="w-full accent-teal-600 cursor-pointer">
+                    </div>
+
+                    <!-- Common Symptoms -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-800">2. Any symptoms today?</label>
+                        <div class="flex flex-wrap gap-2">
+                            ${COMMON_SYMPTOMS.map(s => `
+                                <button type="button" data-action="toggle-ci-symptom" data-symptom="${escapeHtml(s)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${ciSymptoms.has(s) ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                                    ${escapeHtml(s)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Urgent / Red-Flag Symptoms -->
+                    <div class="space-y-2 pt-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-rose-600">Urgent / Red-Flag Symptoms</label>
+                        <div class="flex flex-wrap gap-2">
+                            ${URGENT_SYMPTOMS.map(s => `
+                                <button type="button" data-action="toggle-ci-symptom" data-symptom="${escapeHtml(s)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${ciSymptoms.has(s) ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50/70 text-rose-700 border-rose-200 hover:bg-rose-100'}">
+                                    <i class="fa-solid fa-circle-exclamation mr-1"></i>${escapeHtml(s)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Date & Notes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                            <input type="date" id="ciDate" value="${today}" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Linked Medicine (Optional)</label>
+                            <select id="ciLinkedMed" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="">None</option>
+                                ${medicines.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Custom Symptoms / Notes</label>
+                        <textarea id="ciNotes" rows="3" placeholder="Describe how you feel, any side effects, or other symptoms..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-check mr-1.5"></i>Save Check-In
+                    </button>
+                </form>
+            </div>
+            `;
+        }
+
+        // --- TAB 5: HISTORY & INSIGHTS ---
+        function renderHistory() {
+            const today = getTodayStr();
+            const last14 = [];
+            for (let i = -13; i <= 0; i++) last14.push(addDays(today, i));
+
+            const totalLogs = doseLogs.length;
+            const takenLogs = doseLogs.filter(l => l.status === 'taken').length;
+            const overallRate = totalLogs > 0 ? Math.round((takenLogs / totalLogs) * 100) : 0;
+
+            const filteredCheckIns = checkIns.filter(ci => {
+                if (historyMoodFilter !== 'All' && ci.mood !== historyMoodFilter) return false;
+                if (historySearch) {
+                    const hay = [ci.mood, ci.notes, ...(ci.symptoms || []), ...(ci.linkedMeds || [])].join(' ').toLowerCase();
+                    if (!hay.includes(historySearch)) return false;
+                }
+                return true;
+            });
+
+            return `
+            <div class="space-y-6 fade-in">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">History & Insights</h2>
+                    <p class="text-xs text-slate-500">Review your medication adherence trends and symptom check-in timeline.</p>
+                </div>
+
+                <!-- Adherence Grid (14 Days) -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">14-Day Adherence Overview</h3>
+                            <p class="text-xs text-slate-500">Overall logged adherence: <strong class="text-emerald-700">${overallRate}%</strong> (${takenLogs}/${totalLogs} doses taken)</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 sm:grid-cols-14 gap-1.5">
+                        ${last14.map(dStr => {
+                            const dayLogs = doseLogs.filter(l => l.date === dStr);
+                            const t = dayLogs.filter(l => l.status === 'taken').length;
+                            let bg = 'bg-slate-100 text-slate-400';
+                            if (dayLogs.length > 0) {
+                                if (t === dayLogs.length) bg = 'bg-emerald-500 text-white';
+                                else if (t > 0) bg = 'bg-amber-400 text-white';
+                                else bg = 'bg-rose-400 text-white';
+                            }
+                            return `
+                            <div title="${formatDisplayDate(dStr)}: ${t}/${dayLogs.length} taken" class="flex flex-col items-center justify-center py-2 rounded-lg text-[11px] font-bold ${bg}">
+                                <span>${dStr.split('-')[2]}</span>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="flex items-center gap-4 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> All Taken</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span> Partial</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-400"></span> Missed/Skipped</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> No Logs</span>
+                    </div>
+                </section>
+
+                <!-- Symptom & Mood History -->
+                <section class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="text-base font-bold text-slate-800">Mood & Symptom Timeline</h3>
+                        <div class="flex gap-2">
+                            <input type="text" id="histSearchInput" value="${escapeHtml(historySearch)}" placeholder="Filter symptoms..." class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <select id="histMoodSelect" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="All" ${historyMoodFilter === 'All' ? 'selected' : ''}>All Moods</option>
+                                ${MOODS.map(m => `<option value="${m.id}" ${historyMoodFilter === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    ${filteredCheckIns.length === 0 ? `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+                            No check-ins match your filter yet.
+                        </div>
+                    ` : `
+                        <div class="space-y-3">
+                            ${filteredCheckIns.map(ci => `
+                                <div class="bg-white rounded-2xl border ${ci.urgentFlag ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} p-4 space-y-2 shadow-2xs">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-100">${escapeHtml(ci.mood)}</span>
+                                            ${ci.energy ? `<span class="text-xs text-slate-500">Energy: ${ci.energy}/5</span>` : ''}
+                                            ${ci.urgentFlag ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">URGENT FLAG</span>' : ''}
+                                        </div>
+                                        <span class="text-xs text-slate-400">${formatDisplayDate(ci.date)} • ${escapeHtml(ci.time || '')}</span>
+                                    </div>
+                                    ${ci.symptoms?.length ? `
+                                        <div class="flex flex-wrap gap-1.5">
+                                            ${ci.symptoms.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${URGENT_SYMPTOMS.includes(s) ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${escapeHtml(s)}</span>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                    ${ci.notes ? `<p class="text-xs text-slate-700">${escapeHtml(ci.notes)}</p>` : ''}
+                                    ${ci.linkedMeds?.length ? `<p class="text-[11px] text-teal-700 font-medium"><i class="fa-solid fa-pills mr-1"></i>Linked: ${escapeHtml(ci.linkedMeds.join(', '))}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </section>
+            </div>
+            `;
+        }
+
+        // ==========================================
+        // 8. MODALS (ADD/EDIT MED, RESTOCK, BACKUP, DELETE)
+        // ==========================================
+        function syncModalPills() {
+            document.querySelectorAll('#mDaysGroup .day-pill').forEach(btn => {
+                const active = modalDays.has(btn.dataset.day);
+                btn.className = active
+                    ? 'day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border bg-teal-600 text-white border-teal-600 cursor-pointer'
+                    : 'day-pill px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-600 border-slate-200 cursor-pointer';
+            });
+            document.querySelectorAll('#mTimesGroup .time-pill').forEach(btn => {
+                const active = modalTimes.has(btn.dataset.time);
+                btn.className = active
+                    ? 'time-pill px-3 py-1.5 rounded-lg text-xs font-semibold border bg-teal-600 text-white border-teal-600 cursor-pointer'
+                    : 'time-pill px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-600 border-slate-200 cursor-pointer';
+            });
+        }
+
+        function openMedModal(med = null) {
+            document.getElementById('medForm').reset();
+            document.getElementById('medModalTitle').innerHTML = `<i class="fa-solid fa-pills text-teal-600"></i><span>${med ? 'Edit Medicine' : 'Add Medicine'}</span>`;
+            document.getElementById('mId').value = med ? med.id : '';
+            document.getElementById('mName').value = med ? med.name : '';
+            document.getElementById('mDosage').value = med ? med.dosage : '';
+            document.getElementById('mStock').value = med ? med.stock : 10;
+            document.getElementById('mUnit').value = med ? med.unit : 'tablets';
+            document.getElementById('mThreshold').value = med ? med.threshold : 5;
+            document.getElementById('mExpiry').value = med ? med.expiry : addDays(getTodayStr(), 180);
+            document.getElementById('mFood').value = med ? med.food : 'After food';
+            document.getElementById('mCustomTime').value = med ? (med.customTime || '') : '';
+            document.getElementById('mSalt').value = med ? (med.salt || '') : '';
+            document.getElementById('mManufacturer').value = med ? (med.manufacturer || '') : '';
+            document.getElementById('mUses').value = med ? (med.uses || '') : '';
+            document.getElementById('mSideEffects').value = med ? (med.sideEffects || '') : '';
+            document.getElementById('mPrecautions').value = med ? (med.precautions || '') : '';
+            document.getElementById('mNotes').value = med ? (med.notes || '') : '';
+            document.getElementById('m1mgLink').href = med ? get1mgUrl(med.name) : 'https://www.1mg.com/';
+
+            modalDays = new Set(med && Array.isArray(med.days) ? med.days : ALL_DAYS);
+            modalTimes = new Set(med && Array.isArray(med.times) ? med.times : ['Morning']);
+            syncModalPills();
+            document.getElementById('medModal').classList.remove('hidden');
+        }
+
+        document.getElementById('mName').addEventListener('input', (e) => {
+            const v = e.target.value.trim();
+            document.getElementById('m1mgLink').href = v ? get1mgUrl(v) : 'https://www.1mg.com/';
+        });
+        document.getElementById('mAutoFillBtn').addEventListener('click', autoFillFromTata1mg);
+        document.getElementById('closeMedModal').addEventListener('click', () => document.getElementById('medModal').classList.add('hidden'));
+        document.getElementById('cancelMedModal').addEventListener('click', () => document.getElementById('medModal').classList.add('hidden'));
+        document.getElementById('mEveryDayBtn').addEventListener('click', () => { modalDays = new Set(ALL_DAYS); syncModalPills(); });
+
+        document.querySelectorAll('#mDaysGroup .day-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const d = btn.dataset.day;
+                if (modalDays.has(d)) modalDays.delete(d); else modalDays.add(d);
+                syncModalPills();
+            });
+        });
+        document.querySelectorAll('#mTimesGroup .time-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const t = btn.dataset.time;
+                if (modalTimes.has(t)) modalTimes.delete(t); else modalTimes.add(t);
+                syncModalPills();
+            });
+        });
+
+        document.getElementById('medForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const existingId = document.getElementById('mId').value;
+            const medObj = {
+                id: existingId || 'med_' + Date.now(),
+                name: document.getElementById('mName').value.trim(),
+                dosage: document.getElementById('mDosage').value.trim(),
+                stock: Number(document.getElementById('mStock').value || 0),
+                unit: document.getElementById('mUnit').value,
+                threshold: Number(document.getElementById('mThreshold').value || 0),
+                expiry: document.getElementById('mExpiry').value,
+                food: document.getElementById('mFood').value,
+                days: Array.from(modalDays),
+                times: Array.from(modalTimes),
+                customTime: document.getElementById('mCustomTime').value.trim(),
+                salt: document.getElementById('mSalt').value.trim(),
+                manufacturer: document.getElementById('mManufacturer').value.trim(),
+                uses: document.getElementById('mUses').value.trim(),
+                sideEffects: document.getElementById('mSideEffects').value.trim(),
+                precautions: document.getElementById('mPrecautions').value.trim(),
+                notes: document.getElementById('mNotes').value.trim(),
+                createdAt: existingId ? (medicines.find(x => x.id === existingId)?.createdAt || Date.now()) : Date.now()
+            };
+            await saveDoc('medicines', medObj);
+            document.getElementById('medModal').classList.add('hidden');
+            showToast(existingId ? 'Medicine updated!' : `${medObj.name} added!`, 'success');
+        });
+
+        // Restock Modal
+        document.getElementById('cancelRestockBtn').addEventListener('click', () => document.getElementById('restockModal').classList.add('hidden'));
+        document.getElementById('restockForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('restockMedId').value;
+            const addAmt = Number(document.getElementById('restockAmount').value || 0);
+            const newExp = document.getElementById('restockExpiry').value;
+            const med = medicines.find(m => m.id === id);
+            if (!med) return;
+            await saveDoc('medicines', {
+                ...med,
+                stock: Number(med.stock || 0) + addAmt,
+                expiry: newExp || med.expiry
+            });
+            document.getElementById('restockModal').classList.add('hidden');
+            showToast(`Restocked ${med.name} (+${addAmt} ${med.unit})`, 'success');
+        });
+
+        // Delete Modal
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => { pendingDeleteId = null; document.getElementById('deleteModal').classList.add('hidden'); });
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!pendingDeleteId) return;
+            await deleteDocById('medicines', pendingDeleteId);
+            pendingDeleteId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+            showToast('Medicine deleted.', 'info');
+        });
+
+        // Backup Modal
+        ['openBackupModalDesktop', 'openBackupModalMobile'].forEach(id => {
+            document.getElementById(id).addEventListener('click', () => document.getElementById('backupModal').classList.remove('hidden'));
+        });
+        document.getElementById('closeBackupModal').addEventListener('click', () => document.getElementById('backupModal').classList.add('hidden'));
+        document.getElementById('loadSampleDataModalBtn').addEventListener('click', async () => {
+            document.getElementById('backupModal').classList.add('hidden');
+            await loadSampleData();
+        });
+        document.getElementById('exportBackupBtn').addEventListener('click', () => {
+            const payload = { medicines, doseLogs, checkIns, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `medtrack-backup-${getTodayStr()}.json`;
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+            showToast('Backup exported!', 'success');
+        });
+        document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                if (Array.isArray(data.medicines)) for (const m of data.medicines) await saveDoc('medicines', m);
+                if (Array.isArray(data.doseLogs)) for (const l of data.doseLogs) await saveDoc('doseLogs', l);
+                if (Array.isArray(data.checkIns)) for (const c of data.checkIns) await saveDoc('checkIns', c);
+                document.getElementById('backupModal').classList.add('hidden');
+                showToast('Backup imported successfully!', 'success');
+            } catch (err) {
+                showToast('Invalid JSON backup file.', 'error');
+            }
+            e.target.value = '';
+        });
+
+        // ==========================================
+        // 9. GLOBAL EVENT DELEGATION
+        // ==========================================
+        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => { activeTab = btn.dataset.tab; renderApp(); });
+        });
+
+        const appMain = document.getElementById('appMain');
+
+        appMain.addEventListener('click', async (e) => {
+            const navBtn = e.target.closest('[data-nav]');
+            if (navBtn) { activeTab = navBtn.dataset.nav; renderApp(); return; }
+
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+
+            if (action === 'open-add-med') openMedModal(null);
+            else if (action === 'load-sample') await loadSampleData();
+            else if (action === 'edit-med') {
+                const med = medicines.find(m => m.id === btn.dataset.id);
+                if (med) openMedModal(med);
+            }
+            else if (action === 'delete-med') {
+                const med = medicines.find(m => m.id === btn.dataset.id);
+                if (med) {
+                    pendingDeleteId = med.id;
+                    document.getElementById('deleteModalText').textContent = `Remove "${med.name}" from your inventory?`;
+                    document.getElementById('deleteModal').classList.remove('hidden');
+                }
+            }
+            else if (action === 'open-restock') {
+                const med = medicines.find(m => m.id === btn.dataset.id);
+                if (med) {
+                    document.getElementById('restockMedId').value = med.id;
+                    document.getElementById('restockTitle').textContent = `Restock ${med.name}`;
+                    document.getElementById('restockAmount').value = 10;
+                    document.getElementById('restockExpiry').value = med.expiry || '';
+                    document.getElementById('restockModal').classList.remove('hidden');
+                }
+            }
+            else if (action === 'toggle-med-expand') {
+                const id = btn.dataset.id;
+                if (expandedMedIds.has(id)) expandedMedIds.delete(id); else expandedMedIds.add(id);
+                renderApp();
+            }
+            else if (action === 'inv-filter') {
+                inventoryFilter = btn.dataset.filter;
+                renderApp();
+            }
+            else if (action === 'log-dose') {
+                await setDoseStatus(btn.dataset.date, btn.dataset.med, btn.dataset.slot, btn.dataset.status);
+            }
+            else if (action === 'select-sched-date') {
+                scheduleSelectedDate = btn.dataset.date;
+                renderApp();
+            }
+            else if (action === 'quick-mood') {
+                ciMood = btn.dataset.mood;
+                activeTab = 'checkin';
+                renderApp();
+            }
+            else if (action === 'select-ci-mood') {
+                ciMood = btn.dataset.mood;
+                renderApp();
+            }
+            else if (action === 'toggle-ci-symptom') {
+                const s = btn.dataset.symptom;
+                if (ciSymptoms.has(s)) ciSymptoms.delete(s); else ciSymptoms.add(s);
+                renderApp();
+            }
+        });
+
+        appMain.addEventListener('input', (e) => {
+            if (e.target.id === 'invSearchInput') {
+                inventorySearch = e.target.value.trim().toLowerCase();
+                renderApp();
+                document.getElementById('invSearchInput')?.focus();
+            } else if (e.target.id === 'histSearchInput') {
+                historySearch = e.target.value.trim().toLowerCase();
+                renderApp();
+                document.getElementById('histSearchInput')?.focus();
+            } else if (e.target.id === 'ciEnergyInput') {
+                ciEnergy = Number(e.target.value);
+                const lbl = document.getElementById('ciEnergyVal');
+                if (lbl) lbl.textContent = `${ciEnergy} / 5`;
+            } else if (e.target.id === 'ciNotes') {
+                const banner = document.getElementById('urgentSafetyBanner');
+                if (banner) {
+                    const urgent = checkUrgentSymptoms(ciSymptoms, e.target.value);
+                    banner.classList.toggle('hidden', !urgent);
+                }
+            }
+        });
+
+        appMain.addEventListener('change', (e) => {
+            if (e.target.id === 'scheduleDatePicker') {
+                scheduleSelectedDate = e.target.value || getTodayStr();
+                renderApp();
+            } else if (e.target.id === 'histMoodSelect') {
+                historyMoodFilter = e.target.value;
+                renderApp();
+            }
+        });
+
+        appMain.addEventListener('submit', async (e) => {
+            if (e.target.id !== 'checkInForm') return;
+            e.preventDefault();
+            if (!ciMood) {
+                showToast('Please select how you are feeling.', 'info');
+                return;
+            }
+            const notes = document.getElementById('ciNotes').value.trim();
+            const linked = document.getElementById('ciLinkedMed').value;
+            const date = document.getElementById('ciDate').value || getTodayStr();
+            const urgentFlag = checkUrgentSymptoms(ciSymptoms, notes);
+
+            const entry = {
+                id: 'ci_' + Date.now(),
+                date,
+                time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                mood: ciMood,
+                energy: ciEnergy,
+                symptoms: Array.from(ciSymptoms),
+                urgentFlag,
+                notes,
+                linkedMeds: linked ? [linked] : [],
+                createdAt: Date.now()
+            };
+            await saveDoc('checkIns', entry);
+            ciMood = ''; ciEnergy = 3; ciSymptoms = new Set();
+            showToast('Daily check-in saved!', 'success');
+            activeTab = 'history';
+            renderApp();
+        });
+
+        // Boot App
+        initStorage();
+    </script>
+</body>
+</html>
