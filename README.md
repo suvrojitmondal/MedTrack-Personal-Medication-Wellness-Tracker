@@ -2,7 +2,7 @@
 
 **MedTrack** is a lightweight, single-file personal medication and wellness web application designed to help users manage their medicine inventory, track recurring dose schedules, monitor expiry and low-stock alerts, log daily mood/symptoms, and pull general Indian medicine reference information via **Tata 1mg**.
 
-🔗 **Live Demo:** [suvrojitmondal.github.io/MedTrack-Personal-Medication-Wellness-Tracker](https://suvrojitmondal.github.io/MedTrack-Personal-Medication-Wellness-Tracker/)  
+🔗 **Live Demo:** [[suvrojitmondal.github.io/MedTrack-Personal-Medication-Wellness-Tracker](https://suvrojitmondal.github.io/MedTrack-Personal-Medication-Wellness-Tracker/)  ](https://github.com/suvrojitmondal/MedTrack-Personal-Medication-Wellness-Tracker/blob/main/medtrack_personal_medication_wellness_tracker.html)
 📦 **Repository:** [github.com/suvrojitmondal/MedTrack-Personal-Medication-Wellness-Tracker](https://github.com/suvrojitmondal/MedTrack-Personal-Medication-Wellness-Tracker)
 
 ---
